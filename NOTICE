@@ -1,0 +1,21 @@
+amadeus-travel-builder-mistral-vibe
+Unofficial packaging of the Amadeus Travel Builder plugin for Mistral Vibe.
+Not affiliated with, endorsed by, or supported by Amadeus IT Group or Mistral AI.
+
+This repository redistributes, unmodified, the directory
+plugins/amadeus-travel-builder from:
+
+  amadeus-travel-toolkit
+  https://github.com/AmadeusITGroup/amadeus-travel-toolkit
+  Commit: see the UPSTREAM_COMMIT file
+  Licensed under the Apache License, Version 2.0 (see LICENSE)
+
+No file under plugins/amadeus-travel-builder has been changed. The upstream
+work did not ship a NOTICE file at that commit.
+
+"Amadeus" and "Amadeus Travel Builder" are names of Amadeus IT Group. They are
+used here only to identify the origin of the redistributed work.
+
+The files added by this repository (README.md, install.sh, docs/, scripts/,
+.github/, NOTICE, UPSTREAM_COMMIT) are also licensed under the Apache License,
+Version 2.0.

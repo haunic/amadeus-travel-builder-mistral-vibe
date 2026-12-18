@@ -1,0 +1,44 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1" # weekly: catches a Vibe release that stops loading the plugin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Plugin is identical to the pinned Amadeus commit
+        run: scripts/sync-upstream.sh --check
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Mistral Vibe
+        run: pip install mistral-vibe
+
+      - name: Vibe loads the plugin and all its skills
+        run: python scripts/check_vibe_load.py
+
+      - name: install.sh works in every mode
+        run: |
+          export VIBE_HOME="$RUNNER_TEMP/vibe-home"
+          mkdir -p "$RUNNER_TEMP/proj"
+          ./install.sh
+          ./install.sh --skills
+          ./install.sh --project "$RUNNER_TEMP/proj"
+          ./install.sh --project-skills "$RUNNER_TEMP/proj"
+          test -f "$VIBE_HOME/plugins/amadeus-travel-builder/plugin.json"
+          test "$(ls "$VIBE_HOME"/skills/*/SKILL.md | wc -l)" -eq 6
+          test -f "$RUNNER_TEMP/proj/.vibe/plugins/amadeus-travel-builder/plugin.json"
+          test "$(ls "$RUNNER_TEMP"/proj/.agents/skills/*/SKILL.md | wc -l)" -eq 6
