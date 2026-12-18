@@ -88,12 +88,23 @@ export function searchAirports(query: string, limit = 8): Location[] {
     ),
   )
     .sort((a, b) => {
-      const aStarts = a.iataCode.toLowerCase().startsWith(normalized) || a.city.toLowerCase().startsWith(normalized);
-      const bStarts = b.iataCode.toLowerCase().startsWith(normalized) || b.city.toLowerCase().startsWith(normalized);
-      if (aStarts !== bStarts) {
-        return aStarts ? -1 : 1;
-      }
-      return a.city.localeCompare(b.city);
+      const rank = (airport: Location) => {
+        if (airport.iataCode.toLowerCase() === normalized) {
+          return 0;
+        }
+        if (airport.iataCode.toLowerCase().startsWith(normalized)) {
+          return 1;
+        }
+        if (airport.city.toLowerCase().startsWith(normalized)) {
+          return 2;
+        }
+        if (airport.name.toLowerCase().startsWith(normalized)) {
+          return 3;
+        }
+        return 4;
+      };
+      const rankDifference = rank(a) - rank(b);
+      return rankDifference || a.city.localeCompare(b.city);
     })
     .slice(0, limit);
 }

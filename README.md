@@ -1,6 +1,6 @@
 # Aether — Spatial Flight Metasearch
 
-A production-oriented flight metasearch experience built with Next.js, strict TypeScript, Tailwind CSS, Framer Motion, and React Three Fiber. The interface combines an interactive aerospace HUD with a shader globe, great-circle route arcs, animated aircraft, live autocomplete, filtering, and a spatial boarding-pass drawer.
+A production-oriented flight metasearch experience built with Next.js, strict TypeScript, Tailwind CSS, Framer Motion, and React Three Fiber. The interface combines an interactive aerospace HUD with a shader globe, atmospheric particles, draw-on route tubes, aircraft contrails, camera sweeps, keyboard-accessible IATA autocomplete, filtering, and a spatial boarding-pass drawer.
 
 The repository also includes the Amadeus Travel Builder plugin under `.vibe/plugins/amadeus-travel-builder`.
 
@@ -86,6 +86,8 @@ src/
 
 - Every WebGL canvas is loaded through a client-only dynamic import with `ssr: false`.
 - Camera movement, aircraft, orbital decoration, and particle bursts respect reduced-motion preferences.
+- Empty HUD areas pass pointer events through to the globe; the Flight deck reset button restores route framing with a camera sweep.
+- Origin and destination comboboxes support names, city names, airport names, and exact or partial IATA codes, with arrow-key and Enter selection.
 - Airport-local departure and arrival times are rendered as returned rather than converted to the viewer's timezone.
 - Travel Builder booking deep links are used unchanged. Self-Service and demo offers use a flight-search handoff when a merchant deep link is unavailable.
 - CO₂ values are estimates per traveler based on great-circle segment distance, not inventoried aircraft emissions.
