@@ -9,6 +9,7 @@ import {
   Move,
   Orbit,
   Radio,
+  RotateCcw,
   Route,
   SearchX,
   Sparkles,
@@ -102,11 +103,13 @@ function Telemetry({
   offerCount,
   source,
   searched,
+  onResetView,
 }: {
   form: SearchFormState;
   offerCount: number;
   source: DataSource;
   searched: boolean;
+  onResetView: () => void;
 }) {
   const activeLocation = form.destination ?? form.origin;
   return (
@@ -144,12 +147,22 @@ function Telemetry({
       </section>
 
       <section className="glass-panel-subtle rounded-2xl p-4">
-        <h2 className="mb-4 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-slate-400"><MousePointer2 className="h-4 w-4 text-indigo-300" /> Flight deck</h2>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-slate-400"><MousePointer2 className="h-4 w-4 text-indigo-300" /> Flight deck</h2>
+          <button
+            type="button"
+            onClick={onResetView}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-sky-300/20 bg-sky-300/[0.07] px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-wider text-sky-200 transition hover:border-sky-300/40 hover:bg-sky-300/[0.14]"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset view
+          </button>
+        </div>
         <ul className="space-y-3 text-[10px] leading-relaxed text-slate-500">
-          <li className="flex items-center gap-3"><MousePointer2 className="h-3.5 w-3.5 text-slate-600" /> Drag the globe to orbit</li>
+          <li className="flex items-center gap-3"><MousePointer2 className="h-3.5 w-3.5 text-slate-600" /> Drag anywhere open to orbit</li>
           <li className="flex items-center gap-3"><Move className="h-3.5 w-3.5 text-slate-600" /> Scroll to change altitude</li>
           <li className="flex items-center gap-3"><Route className="h-3.5 w-3.5 text-slate-600" /> Hover a fare to trace hubs</li>
         </ul>
+        <p className="mt-4 border-t border-white/[0.06] pt-3 font-mono text-[8px] leading-relaxed text-slate-600">Reset restores route framing with a camera sweep.</p>
       </section>
     </aside>
   );
@@ -173,6 +186,7 @@ export function FlightSearchApp() {
   const [hoveredOfferId, setHoveredOfferId] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<FlightOffer | null>(null);
   const [searchNonce, setSearchNonce] = useState(0);
+  const [viewResetNonce, setViewResetNonce] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -284,6 +298,7 @@ export function FlightSearchApp() {
   const closeModal = useCallback(() => setSelectedOffer(null), []);
   const selectOffer = useCallback((offer: FlightOffer) => setSelectedOffer(offer), []);
   const hoverOffer = useCallback((id: string | null) => setHoveredOfferId(id), []);
+  const resetView = useCallback(() => setViewResetNonce((value) => value + 1), []);
   const showIdle = !loading && !searched && !error;
 
   return (
@@ -294,13 +309,14 @@ export function FlightSearchApp() {
         offers={offers}
         hoveredOfferId={hoveredOfferId}
         searchNonce={searchNonce}
+        viewResetNonce={viewResetNonce}
         searching={loading}
         reducedMotion={reducedMotion}
       />
       <div className="hud-grid pointer-events-none fixed inset-0 z-[1]" />
       <div className="pointer-events-none fixed inset-0 z-[2] bg-[linear-gradient(180deg,rgba(5,8,17,0.2)_0%,transparent_35%,rgba(5,8,17,0.45)_100%)]" />
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px] flex-col px-4 py-5 sm:px-6 lg:px-8">
+      <div className="pointer-events-none relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px] flex-col px-4 py-5 sm:px-6 lg:px-8">
         <header className="flex items-center justify-between gap-4">
           <Brand />
           <div className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09111f]/50 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-slate-500 backdrop-blur-md">
@@ -329,7 +345,7 @@ export function FlightSearchApp() {
           </motion.div>
         )}
 
-        <div className={`mx-auto w-full max-w-6xl ${showIdle ? "" : "mt-6"}`}>
+        <div className={`pointer-events-auto mx-auto w-full max-w-6xl ${showIdle ? "" : "mt-6"}`}>
           <SearchPanel
             form={form}
             loading={loading}
@@ -342,7 +358,7 @@ export function FlightSearchApp() {
         </div>
 
         <div className="mt-5 grid flex-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0">
+          <div className={`min-w-0 ${loading || searched || error ? "pointer-events-auto" : "pointer-events-none"}`}>
             {loading && <ResultsSkeleton />}
             {!loading && searched && offers.length > 0 && (
               <ResultsPanel
@@ -372,8 +388,14 @@ export function FlightSearchApp() {
               </div>
             )}
           </div>
-          <div className="hidden xl:block">
-            <Telemetry form={form} offerCount={offers.length} source={source} searched={searched} />
+          <div className="pointer-events-none hidden xl:block">
+            <Telemetry
+              form={form}
+              offerCount={offers.length}
+              source={source}
+              searched={searched}
+              onResetView={resetView}
+            />
           </div>
         </div>
 

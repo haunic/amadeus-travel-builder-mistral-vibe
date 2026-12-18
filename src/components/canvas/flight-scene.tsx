@@ -16,6 +16,7 @@ export interface FlightSceneProps {
   offers: FlightOffer[];
   hoveredOfferId: string | null;
   searchNonce: number;
+  viewResetNonce: number;
   searching: boolean;
   reducedMotion: boolean;
 }
@@ -26,6 +27,7 @@ export function FlightScene({
   offers,
   hoveredOfferId,
   searchNonce,
+  viewResetNonce,
   searching,
   reducedMotion,
 }: FlightSceneProps) {
@@ -43,7 +45,7 @@ export function FlightScene({
     orbit.current.azimuth = 0;
     orbit.current.polar = 0.18;
     orbit.current.zoom = 1;
-  }, [origin?.iataCode, destination?.iataCode]);
+  }, [origin?.iataCode, destination?.iataCode, viewResetNonce]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -128,6 +130,8 @@ export function FlightScene({
             destination={destination}
             reducedMotion={reducedMotion}
             orbit={orbit}
+            searchNonce={searchNonce}
+            viewResetNonce={viewResetNonce}
           />
           <Globe origin={origin} destination={destination} reducedMotion={reducedMotion} />
           <RouteNetwork
